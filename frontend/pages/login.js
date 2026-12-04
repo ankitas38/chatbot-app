@@ -70,13 +70,13 @@ export default function Login() {
           disabled={submitting}
           className="w-full rounded-full bg-blue-600 text-white font-medium py-2.5 hover:bg-blue-700 disabled:opacity-50"
         >
-          {submitting ? "Login ho raha hai..." : "Login"}
+          {submitting ? "Logging in..." : "Login"}
         </button>
 
         <p className="text-sm text-gray-600 dark:text-gray-300 text-center">
-          Account nahi hai?{" "}
+          Don't have an account?{" "}
           <Link href="/register" className="text-blue-600 font-medium hover:underline">
-            Register karo
+            Register
           </Link>
         </p>
       </form>
