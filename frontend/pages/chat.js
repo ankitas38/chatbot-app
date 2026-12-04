@@ -102,10 +102,14 @@ export default function Chat() {
     });
   };
 
-  const rateMessage = async (id, rating) => {
+  const rateMessage = async (id, rating, feedback) => {
     try {
-      await api.patch(`/api/chat/messages/${id}/rate`, { rating });
-      setMessages((prev) => prev.map((m) => (m._id === id ? { ...m, rating } : m)));
+      await api.patch(`/api/chat/messages/${id}/rate`, { rating, feedback });
+      setMessages((prev) =>
+        prev.map((m) =>
+          m._id === id ? { ...m, rating, feedback: feedback ?? m.feedback } : m
+        )
+      );
     } catch {}
   };
 
