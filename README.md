@@ -78,6 +78,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 ![Login](screenshots/login.png)
 ![Chat](screenshots/chat.png)
 ![Settings](screenshots/settings.png)
+![Admin](screenshots/admin.png)
 
 ## Future Enhancements
 - Multilingual support
@@ -86,4 +87,4 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 - Google Calendar integration
 
 ## Author
-ANKITA SINGH 
+ANKITA SINGH
