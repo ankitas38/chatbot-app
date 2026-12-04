@@ -68,7 +68,7 @@ export default function MessageBubble({ message, onRate }) {
                 <input
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="Jawab kaisa laga? Kuch likho..."
+                  placeholder="How did you like the answer? Write Something."
                   maxLength={500}
                   className="flex-1 rounded-full px-4 py-1.5 text-sm bg-[#f0f4f9] dark:bg-[#1e1f20] text-gray-800 dark:text-white outline-none"
                 />

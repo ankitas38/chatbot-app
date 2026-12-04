@@ -15,7 +15,7 @@ const tones = {
 const FIELD = process.env.BOT_FIELD || "Health, Fitness, Gym and Diet";
 const REFUSAL =
   process.env.BOT_REFUSAL ||
-  "Ye mera field nahi hai. Please aap Health, Fitness, Gym ya Diet se related question puchiye.";
+  "This is not my field. Please ask questions related to Health, Fitness, Gym or Diet.";
 
 // ---- simple in-memory cache ----
 const cache = new Map();
@@ -103,7 +103,7 @@ exports.generateReply = async ({ history, category, chatbotName }) => {
     return reply;
   } catch (err) {
     console.error("AI ERROR:", err.status, err.message);
-    const e = new Error("AI se response nahi mila, dobara try karo");
+    const e = new Error("Didn't get a response, try again");
     e.status = 502;
     throw e;
   }
