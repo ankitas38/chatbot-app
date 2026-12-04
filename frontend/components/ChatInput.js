@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-export default function ChatInput({ onSend, disabled }) {
+export default function ChatInput({ onSend, disabled, topic }) {
   const [text, setText] = useState("");
 
   const submit = (e) => {
     e.preventDefault();
-    if (!text.trim() || disabled) return;
+    if (!text.trim() || disabled || !topic) return;
     onSend(text.trim());
     setText("");
   };
@@ -16,11 +16,12 @@ export default function ChatInput({ onSend, disabled }) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Asked about Health, fitness or diet..."
-          className="flex-1 bg-transparent outline-none text-gray-800 dark:text-white placeholder-gray-500"
+          disabled={!topic}
+          placeholder={topic ? topic.placeholder : "Choose a topic above to start chatting..."}
+          className="flex-1 bg-transparent outline-none text-gray-800 dark:text-white placeholder-gray-500 disabled:cursor-not-allowed"
         />
         <button
-          disabled={disabled || !text.trim()}
+          disabled={disabled || !topic || !text.trim()}
           className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center disabled:opacity-40 hover:bg-blue-700"
           title="Send"
         >
@@ -29,9 +30,7 @@ export default function ChatInput({ onSend, disabled }) {
           </svg>
         </button>
       </div>
-      <p className="text-center text-xs text-gray-500 mt-2">
-        This is for General Information only, not Medical Advice.
-      </p>
+      {topic && <p className="text-center text-xs text-gray-500 mt-2">{topic.disclaimer}</p>}
     </form>
   );
 }

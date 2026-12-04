@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ProfileMenu from "./ProfileMenu";
+import { getTopic } from "../utils/topics";
 
 export const MenuIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -82,7 +83,7 @@ export default function Sidebar({
           <button
             onClick={onToggle}
             className="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
-            title="Sidebar band karo"
+            title="Close the Sidebar"
           >
             <MenuIcon />
           </button>
@@ -116,7 +117,7 @@ export default function Sidebar({
         <div className="flex-1 overflow-y-auto px-3 pt-3 pb-4">
           {groups.length === 0 && (
             <p className="px-3 py-6 text-sm text-center text-gray-500">
-              {query ? "Koi chat nahi mili" : "Abhi koi chat nahi hai"}
+              {query ? "No chat found" : "No chat yet"}
             </p>
           )}
 
@@ -138,6 +139,7 @@ export default function Sidebar({
                       className="flex-1 min-w-0 text-left pl-4 pr-2 py-2 text-sm truncate text-gray-800 dark:text-gray-200"
                       title={c.title}
                     >
+                      <span className="mr-2">{getTopic(c.topic || "health")?.icon}</span>
                       {c.title}
                     </button>
                     <button

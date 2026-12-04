@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAuth } from "../utils/AuthContext";
+import { getTopic, TOPIC_LIST } from "../utils/topics";
 import api from "../services/api";
 import { connectSocket, disconnectSocket } from "../services/socket";
 import Sidebar, { MenuIcon } from "../components/Sidebar";
@@ -17,9 +18,11 @@ export default function Chat() {
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState("");
   const [category, setCategory] = useState("casual");
+  const [topic, setTopic] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const loggedIn = !!user;
+  const topicObj = getTopic(topic);
 
   const loadConversations = useCallback(async () => {
     try {
@@ -40,6 +43,7 @@ export default function Chat() {
     const onReceive = ({ conversation, userMessage, aiMessage }) => {
       setMessages((prev) => [...prev.filter((m) => !m.temp), userMessage, aiMessage]);
       setActiveId(conversation._id);
+      setTopic(conversation.topic || "health");
       loadConversations();
     };
     const onTyping = (value) => setTyping(value);
@@ -64,9 +68,12 @@ export default function Chat() {
     setError("");
     setActiveId(id);
     setMessages([]);
+    const known = conversations.find((c) => c._id === id);
+    setTopic(known?.topic || "health");
     try {
       const { data } = await api.get(`/api/conversations/${id}`);
       setMessages(data.messages);
+      setTopic(data.conversation?.topic || "health");
     } catch (err) {
       setError(err.response?.data?.message || "Chat didn't load");
     }
@@ -75,6 +82,16 @@ export default function Chat() {
   const newChat = () => {
     setActiveId(null);
     setMessages([]);
+    setTopic(null);
+    setError("");
+  };
+
+  // Header buttons: switch to another topic = start a fresh chat in that topic
+  const switchTopic = (key) => {
+    if (typing || key === topic) return;
+    setActiveId(null);
+    setMessages([]);
+    setTopic(key);
     setError("");
   };
 
@@ -90,6 +107,7 @@ export default function Chat() {
   };
 
   const sendMessage = (content) => {
+    if (!topic) return;
     setError("");
     setMessages((prev) => [
       ...prev,
@@ -99,6 +117,7 @@ export default function Chat() {
       conversationId: activeId,
       content,
       category,
+      topic,
     });
   };
 
@@ -114,6 +133,8 @@ export default function Chat() {
   };
 
   if (loading || !user) return <p className="p-6">Loading...</p>;
+
+  const chatbotName = user.settings?.chatbotName || "AI Assistant";
 
   return (
     <div className="flex h-screen bg-white dark:bg-[#131314]">
@@ -133,7 +154,7 @@ export default function Chat() {
       />
 
       <main className="flex-1 flex flex-col min-w-0">
-        <div className="flex items-center gap-3 px-4 py-3">
+        <div className="flex items-center gap-3 px-4 py-3 flex-wrap">
           {!sidebarOpen && (
             <button
               onClick={() => setSidebarOpen(true)}
@@ -144,22 +165,47 @@ export default function Chat() {
             </button>
           )}
           <span className="text-lg font-medium text-gray-700 dark:text-gray-200">
-            {user.settings?.chatbotName || "AI Assistant"}
+            {chatbotName}
           </span>
+
+          {/* Permanent topic switcher */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {TOPIC_LIST.map((t) => {
+              const selected = topic === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => switchTopic(t.key)}
+                  disabled={typing}
+                  title={selected ? "Current topic" : `Start a new ${t.label} chat`}
+                  className={`text-sm px-3 py-1 rounded-full border transition disabled:opacity-50 ${
+                    selected
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-[#f0f4f9] dark:bg-[#1e1f20] text-gray-700 dark:text-gray-200 border-transparent hover:border-blue-600"
+                  }`}
+                >
+                  {t.icon} {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <ChatWindow
           messages={messages}
           typing={typing}
-          chatbotName={user.settings?.chatbotName || "AI Assistant"}
+          chatbotName={chatbotName}
           onRate={rateMessage}
+          topic={topicObj}
+          onPickTopic={setTopic}
         />
 
         {error && (
           <p className="text-red-500 text-sm max-w-3xl mx-auto w-full px-4">{error}</p>
         )}
 
-        {!activeId && (
+        {!activeId && topicObj && (
           <div className="max-w-3xl mx-auto w-full px-4 pb-2 text-sm text-gray-600 dark:text-gray-300">
             Chat type:{" "}
             <select
@@ -180,7 +226,7 @@ export default function Chat() {
           </div>
         )}
 
-        <ChatInput onSend={sendMessage} disabled={typing} />
+        <ChatInput onSend={sendMessage} disabled={typing} topic={topicObj} />
       </main>
     </div>
   );

@@ -1,21 +1,29 @@
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
 const { processMessage } = require("../services/chatService");
-// REST endpoint (Postman testing ke liye)
+const { publicTopics } = require("../config/topics");
+
+exports.getTopics = (req, res) => {
+  res.json(publicTopics());
+};
+
+// REST endpoint (for Postman testing)
 exports.sendMessage = async (req, res, next) => {
   try {
-    const { conversationId, content, category } = req.body;
+    const { conversationId, content, category, topic } = req.body;
     const result = await processMessage({
       user: req.user,
       conversationId,
       content,
       category,
+      topic,
     });
     res.json(result);
   } catch (err) {
     next(err);
   }
 };
+
 exports.rateMessage = async (req, res, next) => {
   try {
     const { rating, feedback } = req.body;

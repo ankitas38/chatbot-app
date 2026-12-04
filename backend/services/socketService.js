@@ -18,7 +18,7 @@ module.exports = (httpServer) => {
     }
   });
   io.on("connection", (socket) => {
-    socket.on("send_message", async ({ conversationId, content, category }) => {
+    socket.on("send_message", async ({ conversationId, content, category, topic }) => {
       try {
         socket.emit("typing", true);
         const result = await processMessage({
@@ -26,6 +26,7 @@ module.exports = (httpServer) => {
           conversationId,
           content,
           category,
+          topic,
         });
         socket.emit("receive_message", result);
       } catch (err) {
